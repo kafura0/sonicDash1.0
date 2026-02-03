@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Sonic Dash 1.0 (Roblox)
 
 A high-speed, momentum-based platform runner inspired by classic Sonic gameplay, built on Roblox.
@@ -44,3 +45,7 @@ A high-speed, momentum-based platform runner inspired by classic Sonic gameplay,
 - **WASD / Arrows**: Move
 - **Space**: Jump
 - **Left Shift**: Roll (Momentum Boost)
+=======
+# sonicDash1.0
+Roblox-Esque Sonic-Inspired Runner
+>>>>>>> 5f73a732c37216b4f917d8c3ddc3648348585788
