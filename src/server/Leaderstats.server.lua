@@ -9,4 +9,6 @@ Players.PlayerAdded:Connect(function(player)
 	coins.Name = "Coins"
 	coins.Value = 0
 	coins.Parent = ls
+	
+	print("Leaderstats created for:", player.Name)
 end)
