@@ -9,6 +9,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 print("🌍 World Manager Loading...")
 
 ------------------------------------------------------------
+-- DEV MODE — set to false before publishing
+-- When true: all zones are unlocked for free so you can test portals
+------------------------------------------------------------
+local DEV_MODE = true
+
+------------------------------------------------------------
 -- WORLD DEFINITIONS
 ------------------------------------------------------------
 local WORLDS = {
@@ -136,6 +142,7 @@ end
 -- HELPER: Check if World is Unlocked
 ------------------------------------------------------------
 local function isWorldUnlocked(player, worldId)
+	if DEV_MODE then return true end  -- all zones free in dev mode
 	local data = initPlayerData(player)
 	return table.find(data.unlockedWorlds, worldId) ~= nil
 end
@@ -303,7 +310,7 @@ for i, worldData in ipairs(WORLDS) do
 		local textLabel = Instance.new("TextLabel")
 		textLabel.Size = UDim2.new(1, 0, 1, 0)
 		textLabel.BackgroundTransparency = 1
-		textLabel.Text = worldData.Icon .. " " .. worldData.Name .. "\n💰 " .. worldData.UnlockCost .. " Coins"
+		textLabel.Text = worldData.Icon .. " " .. worldData.Name .. "\n" .. (DEV_MODE and "🔓 FREE (DEV)" or ("💰 " .. worldData.UnlockCost .. " Coins"))
 		textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 		textLabel.Font = Enum.Font.FredokaOne
 		textLabel.TextScaled = true

@@ -267,20 +267,44 @@ local function createCar(startPos, endPos, speed, color)
 	light.Range = 20
 	light.Parent = car
 
-	-- Dangerous
+	-- Car hit → respawn runner at a random street intersection within the city
+	local carCooldowns = {}
 	car.Touched:Connect(function(hit)
 		local character = hit.Parent
 		local player = Players:GetPlayerFromCharacter(character)
-		if player then
-			local humanoid = character:FindFirstChild("Humanoid")
-			if humanoid then
-				humanoid.Health -= 25
-				local stunEvent = ReplicatedStorage:FindFirstChild("StunPlayer")
-				if stunEvent then
-					stunEvent:FireClient(player)
-				end
+		if not player then return end
+		if carCooldowns[player.UserId] then return end
+		carCooldowns[player.UserId] = true
+
+		local root = character:FindFirstChild("HumanoidRootPart")
+		if root then
+			-- Pick a random grid intersection inside the city to respawn at
+			local gridSize2 = math.ceil(CITY.Radius * 2 / CITY.GridSpacing)
+			local rx = math.random(-gridSize2/2, gridSize2/2)
+			local rz = math.random(-gridSize2/2, gridSize2/2)
+			local respawnPos = Vector3.new(
+				CITY.CenterPos.X + rx * CITY.GridSpacing,
+				5,
+				CITY.CenterPos.Z + rz * CITY.GridSpacing
+			)
+			-- Nudge until inside city
+			local attempts = 0
+			while not isInCity(respawnPos) and attempts < 10 do
+				rx = math.random(-gridSize2/2, gridSize2/2)
+				rz = math.random(-gridSize2/2, gridSize2/2)
+				respawnPos = Vector3.new(
+					CITY.CenterPos.X + rx * CITY.GridSpacing, 5,
+					CITY.CenterPos.Z + rz * CITY.GridSpacing
+				)
+				attempts += 1
 			end
+			root.CFrame = CFrame.new(respawnPos)
 		end
+
+		local stunEvent = ReplicatedStorage:FindFirstChild("StunPlayer")
+		if stunEvent then stunEvent:FireClient(player) end
+
+		task.delay(2, function() carCooldowns[player.UserId] = nil end)
 	end)
 
 	-- Movement loop
@@ -447,18 +471,7 @@ end
 
 print("  ✓ Cars: " .. carCount)
 
-------------------------------------------------------------
--- CIRCULAR BOUNDARY
-------------------------------------------------------------
-local boundary = Instance.new("Part")
-boundary.Name = "CityBoundary"
-boundary.Size = Vector3.new(CITY.Radius * 2 + 20, 30, CITY.Radius * 2 + 20)
-boundary.CFrame = CFrame.new(CITY.CenterPos + Vector3.new(0, 15, 0))
-boundary.Anchored = true
-boundary.Transparency = 1
-boundary.CanCollide = true
-boundary.Shape = Enum.PartType.Cylinder
-boundary.Parent = world
+-- No boundary wall — city is fully open for exploration
 
 print("✅ Radial City Complete!")
 print("   Area: " .. CITY.Radius .. " stud radius")
