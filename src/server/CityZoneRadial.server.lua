@@ -1,12 +1,9 @@
 --[[
-	RADIAL CITY ZONE
-	Circular city with grid layout:
-	- Multiple interconnected streets
-	- Dense buildings
-	- Frequent junctions
-	- Runner can choose any path
-	- Lane lines everywhere
+	RADIAL CITY ZONE — DISABLED
+	Replaced by CityZone.server.lua (district-based linear layout
+	aligned with ZoneRegistry: NewYork / Chinatown / Nairobi / Tokyo)
 ]]
+return
 
 local Workspace = game:GetService("Workspace")
 local Players = game:GetService("Players")
